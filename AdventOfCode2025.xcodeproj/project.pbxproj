@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C9E5FBA62EF6169200F4A9D1 /* Parsing in Frameworks */ = {isa = PBXBuildFile; productRef = C9E5FBA52EF6169200F4A9D1 /* Parsing */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		C9E5FB882EF6161700F4A9D1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C9E5FBA62EF6169200F4A9D1 /* Parsing in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +117,7 @@
 			);
 			name = AdventOfCode2025;
 			packageProductDependencies = (
+				C9E5FBA52EF6169200F4A9D1 /* Parsing */,
 			);
 			productName = AdventOfCode2025;
 			productReference = C9E5FB7A2EF6161600F4A9D1 /* AdventOfCode2025.app */;
@@ -195,6 +201,9 @@
 			);
 			mainGroup = C9E5FB712EF6161600F4A9D1;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C9E5FBA42EF6169200F4A9D1 /* XCRemoteSwiftPackageReference "swift-parsing" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C9E5FB7B2EF6161600F4A9D1 /* Products */;
 			projectDirPath = "";
@@ -573,6 +582,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C9E5FBA42EF6169200F4A9D1 /* XCRemoteSwiftPackageReference "swift-parsing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-parsing";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.14.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C9E5FBA52EF6169200F4A9D1 /* Parsing */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C9E5FBA42EF6169200F4A9D1 /* XCRemoteSwiftPackageReference "swift-parsing" */;
+			productName = Parsing;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = C9E5FB722EF6161600F4A9D1 /* Project object */;
 }
