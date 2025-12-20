@@ -38,7 +38,7 @@ private func parseInput(from string: String) throws -> [Int] {
 }
 
 private func solve(_ rotations: [Int]) throws -> String {
-  var dialState = DialResult(position: 50, zeroHits: 0)
+  var dialState = DialState(position: 50, zeroHits: 0)
 
   for rotation in rotations {
     if rotation > 0 {
@@ -51,9 +51,9 @@ private func solve(_ rotations: [Int]) throws -> String {
   return String(dialState.zeroHits)
 }
 
-// MARK: - DialResult
+// MARK: - DialState
 
-struct DialResult: Equatable, CustomStringConvertible {
+struct DialState: Equatable, CustomStringConvertible {
   let position: Int
   let zeroHits: Int
 
@@ -62,7 +62,7 @@ struct DialResult: Equatable, CustomStringConvertible {
   }
 }
 
-private func rotateLeft(_ state: DialResult, by rotateBy: Int) -> DialResult {
+private func rotateLeft(_ state: DialState, by rotateBy: Int) -> DialState {
   // If we can reach all the way around to 0, recurse.
   let distanceToZero =
     if state.position == 0 {
@@ -73,26 +73,26 @@ private func rotateLeft(_ state: DialResult, by rotateBy: Int) -> DialResult {
 
   if rotateBy >= distanceToZero {
     let rotationRemaining = rotateBy - distanceToZero
-    let nextState = DialResult(position: 0, zeroHits: state.zeroHits + 1)
+    let nextState = DialState(position: 0, zeroHits: state.zeroHits + 1)
     return rotateLeft(nextState, by: rotationRemaining)
   }
 
   // Otherwise, rotate and return new position
   let newPosition = (state.position - rotateBy + 100) % 100
-  return DialResult(position: newPosition, zeroHits: state.zeroHits)
+  return DialState(position: newPosition, zeroHits: state.zeroHits)
 }
 
-private func rotateRight(_ state: DialResult, by rotateBy: Int) -> DialResult {
+private func rotateRight(_ state: DialState, by rotateBy: Int) -> DialState {
   // If we can reach 0, recurse.
   let distanceToZero = 100 - state.position
   if rotateBy >= distanceToZero {
     let rotationRemaining = (rotateBy - distanceToZero)
-    let nextState = DialResult(position: 0, zeroHits: state.zeroHits + 1)
+    let nextState = DialState(position: 0, zeroHits: state.zeroHits + 1)
     return rotateRight(nextState, by: rotationRemaining)
   }
 
   // Otherwise rotate and return new position
-  return DialResult(position: state.position + rotateBy, zeroHits: state.zeroHits)
+  return DialState(position: state.position + rotateBy, zeroHits: state.zeroHits)
 }
 
 // MARK: - Previews
@@ -128,63 +128,63 @@ private func runTest(inputString: String) -> Result {
   }
 }
 
-let ZERO_DIAL = DialResult(position: 0, zeroHits: 0)
-let ONE_DIAL = DialResult(position: 1, zeroHits: 0)
+let ZERO_DIAL = DialState(position: 0, zeroHits: 0)
+let ONE_DIAL = DialState(position: 1, zeroHits: 0)
 
 struct Part1Day1: View {
   var body: some View {
     XmasTestsView(
       tests: [
-        // DialResult tests
+        // DialState tests
         TestCase(
           "0 minus 50",
           actual: rotateLeft(ZERO_DIAL, by: 50),
-          expected: DialResult(position: 50, zeroHits: 0)
+          expected: DialState(position: 50, zeroHits: 0)
         ),
         TestCase(
           "0 minus 100",
           actual: rotateLeft(ZERO_DIAL, by: 100),
-          expected: DialResult(position: 0, zeroHits: 1)
+          expected: DialState(position: 0, zeroHits: 1)
         ),
         TestCase(
           "0 plus 100",
           actual: rotateRight(ZERO_DIAL, by: 100),
-          expected: DialResult(position: 0, zeroHits: 1)
+          expected: DialState(position: 0, zeroHits: 1)
         ),
         TestCase(
           "0 plus 200",
           actual: rotateRight(ZERO_DIAL, by: 200),
-          expected: DialResult(position: 0, zeroHits: 2)
+          expected: DialState(position: 0, zeroHits: 2)
         ),
         TestCase(
           "0 minus 200",
           actual: rotateLeft(ZERO_DIAL, by: 200),
-          expected: DialResult(position: 0, zeroHits: 2)
+          expected: DialState(position: 0, zeroHits: 2)
         ),
         TestCase(
           "1 minus 100",
           actual: rotateLeft(ONE_DIAL, by: 100),
-          expected: DialResult(position: 1, zeroHits: 1)
+          expected: DialState(position: 1, zeroHits: 1)
         ),
         TestCase(
           "1 plus 100",
           actual: rotateRight(ONE_DIAL, by: 100),
-          expected: DialResult(position: 1, zeroHits: 1)
+          expected: DialState(position: 1, zeroHits: 1)
         ),
         TestCase(
           "1 plus 200",
           actual: rotateRight(ONE_DIAL, by: 200),
-          expected: DialResult(position: 1, zeroHits: 2)
+          expected: DialState(position: 1, zeroHits: 2)
         ),
         TestCase(
           "1 minus 200",
           actual: rotateLeft(ONE_DIAL, by: 200),
-          expected: DialResult(position: 1, zeroHits: 2)
+          expected: DialState(position: 1, zeroHits: 2)
         ),
         TestCase(
           "1 minus 101",
           actual: rotateLeft(ONE_DIAL, by: 101),
-          expected: DialResult(position: 0, zeroHits: 2)
+          expected: DialState(position: 0, zeroHits: 2)
         ),
 
         // Full solve tests
