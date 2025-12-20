@@ -131,7 +131,7 @@ private func runTest(inputString: String) -> Result {
 let ZERO_DIAL = DialState(position: 0, zeroHits: 0)
 let ONE_DIAL = DialState(position: 1, zeroHits: 0)
 
-struct Part1Day1: View {
+struct Day1Part2: View {
   var body: some View {
     XmasTestsView(
       tests: [
@@ -302,5 +302,5 @@ struct Part1Day1: View {
 }
 
 #Preview("Tests") {
-  Part1Day1()
+  Day1Part2()
 }

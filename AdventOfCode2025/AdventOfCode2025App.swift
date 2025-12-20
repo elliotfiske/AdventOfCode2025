@@ -11,7 +11,7 @@ import SwiftUI
 struct AdventOfCode2025App: App {
     var body: some Scene {
         WindowGroup {
-            Part1Day1()
+            Day2Part1()
         }
     }
 }
