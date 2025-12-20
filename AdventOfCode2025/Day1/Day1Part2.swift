@@ -38,52 +38,61 @@ private func parseInput(from string: String) throws -> [Int] {
 }
 
 private func solve(_ rotations: [Int]) throws -> String {
-  var zeroCount = 0
-  var dial = 50
+  var dialState = DialResult(position: 50, zeroHits: 0)
 
   for rotation in rotations {
-    let result = rotateDial(oldDial: dial, rotateBy: rotation)
-    dial = result.newDial
-    zeroCount += result.zeroHits
+    if rotation > 0 {
+      dialState = rotateRight(dialState, by: rotation)
+    } else {
+      dialState = rotateLeft(dialState, by: -rotation)
+    }
   }
 
-  return String(zeroCount)
+  return String(dialState.zeroHits)
 }
 
 // MARK: - DialResult
 
 struct DialResult: Equatable, CustomStringConvertible {
-  let newDial: Int
+  let position: Int
   let zeroHits: Int
 
   var description: String {
-    "(newDial: \(newDial), zeroHits: \(zeroHits))"
+    "(position: \(position), zeroHits: \(zeroHits))"
   }
 }
 
-private func rotateDial(oldDial: Int, rotateBy: Int) -> DialResult {
-  var zeroHits = 0
-  var newDial = oldDial + rotateBy
+private func rotateLeft(_ state: DialResult, by rotateBy: Int) -> DialResult {
+  // If we can reach all the way around to 0, recurse.
+  let distanceToZero =
+    if state.position == 0 {
+      100
+    } else {
+      state.position
+    }
 
-  if newDial < 0 {
-    while newDial < 0 {
-      newDial += 100
-      zeroHits += 1
-    }
-  } else if newDial >= 100 {
-    while newDial >= 100 {
-      newDial -= 100
-      zeroHits += 1
-    }
-  } else {
-    if newDial == 0 { zeroHits += 1 }
+  if rotateBy >= distanceToZero {
+    let rotationRemaining = rotateBy - distanceToZero
+    let nextState = DialResult(position: 0, zeroHits: state.zeroHits + 1)
+    return rotateLeft(nextState, by: rotationRemaining)
   }
 
-  if oldDial == 0 && rotateBy < 0 && rotateBy > -100 {
-    zeroHits -= 1
+  // Otherwise, rotate and return new position
+  let newPosition = (state.position - rotateBy + 100) % 100
+  return DialResult(position: newPosition, zeroHits: state.zeroHits)
+}
+
+private func rotateRight(_ state: DialResult, by rotateBy: Int) -> DialResult {
+  // If we can reach 0, recurse.
+  let distanceToZero = 100 - state.position
+  if rotateBy >= distanceToZero {
+    let rotationRemaining = (rotateBy - distanceToZero)
+    let nextState = DialResult(position: 0, zeroHits: state.zeroHits + 1)
+    return rotateRight(nextState, by: rotationRemaining)
   }
 
-  return DialResult(newDial: newDial, zeroHits: zeroHits)
+  // Otherwise rotate and return new position
+  return DialResult(position: state.position + rotateBy, zeroHits: state.zeroHits)
 }
 
 // MARK: - Previews
@@ -119,150 +128,179 @@ private func runTest(inputString: String) -> Result {
   }
 }
 
+let ZERO_DIAL = DialResult(position: 0, zeroHits: 0)
+let ONE_DIAL = DialResult(position: 1, zeroHits: 0)
+
+struct Part1Day1: View {
+  var body: some View {
+    XmasTestsView(
+      tests: [
+        // DialResult tests
+        TestCase(
+          "0 minus 50",
+          actual: rotateLeft(ZERO_DIAL, by: 50),
+          expected: DialResult(position: 50, zeroHits: 0)
+        ),
+        TestCase(
+          "0 minus 100",
+          actual: rotateLeft(ZERO_DIAL, by: 100),
+          expected: DialResult(position: 0, zeroHits: 1)
+        ),
+        TestCase(
+          "0 plus 100",
+          actual: rotateRight(ZERO_DIAL, by: 100),
+          expected: DialResult(position: 0, zeroHits: 1)
+        ),
+        TestCase(
+          "0 plus 200",
+          actual: rotateRight(ZERO_DIAL, by: 200),
+          expected: DialResult(position: 0, zeroHits: 2)
+        ),
+        TestCase(
+          "0 minus 200",
+          actual: rotateLeft(ZERO_DIAL, by: 200),
+          expected: DialResult(position: 0, zeroHits: 2)
+        ),
+        TestCase(
+          "1 minus 100",
+          actual: rotateLeft(ONE_DIAL, by: 100),
+          expected: DialResult(position: 1, zeroHits: 1)
+        ),
+        TestCase(
+          "1 plus 100",
+          actual: rotateRight(ONE_DIAL, by: 100),
+          expected: DialResult(position: 1, zeroHits: 1)
+        ),
+        TestCase(
+          "1 plus 200",
+          actual: rotateRight(ONE_DIAL, by: 200),
+          expected: DialResult(position: 1, zeroHits: 2)
+        ),
+        TestCase(
+          "1 minus 200",
+          actual: rotateLeft(ONE_DIAL, by: 200),
+          expected: DialResult(position: 1, zeroHits: 2)
+        ),
+        TestCase(
+          "1 minus 101",
+          actual: rotateLeft(ONE_DIAL, by: 101),
+          expected: DialResult(position: 0, zeroHits: 2)
+        ),
+
+        // Full solve tests
+        TestCase(
+          "Edge case 1: -50, -100",
+          actual: runTest(input: [-50, -100]),
+          expected: "2"
+        ),
+        TestCase(
+          "Edge case 2: -50, 100",
+          actual: runTest(input: [-50, 100]),
+          expected: "2"
+        ),
+        TestCase(
+          "Edge case 3: -50, -200",
+          actual: runTest(input: [-50, -200]),
+          expected: "3"
+        ),
+        TestCase(
+          "Edge case 4: ",
+          actual: runTest(input: [-50, 1, 99, -1, -99, 99]),
+          expected: "3"
+        ),
+        TestCase(
+          "Edge case twiddle",
+          actual: runTest(input: [-50, 1, -1, 1, -1, 1]),
+          expected: "3"
+        ),
+        TestCase(
+          "Edge case twiddle 2",
+          actual: runTest(input: [-50, 1, -1, -1, 1, 1]),
+          expected: "3"
+        ),
+        TestCase(
+          "Example input",
+          actual: runTest(
+            inputString: """
+              L68
+              L30
+              R48
+              L5
+              R60
+              L55
+              L1
+              L99
+              R14
+              L82
+
+              """
+          ),
+          expected: "6"
+        ),
+        TestCase(
+          "Edge case 1 (string): L50, L100",
+          actual: runTest(
+            inputString: """
+              L50
+              L100
+
+              """
+          ),
+          expected: "2"
+        ),
+        TestCase(
+          "Edge case 2 (string): L50, R100",
+          actual: runTest(
+            inputString: """
+              L50
+              R100
+
+              """
+          ),
+          expected: "2"
+        ),
+        TestCase(
+          "Edge case 3 (string): L50, L200",
+          actual: runTest(
+            inputString: """
+              L50
+              L200
+
+              """
+          ),
+          expected: "3"
+        ),
+        TestCase(
+          "Edge case 4 (string): L50, R1, R99, L1, L99, R99",
+          actual: runTest(
+            inputString: """
+              L50
+              R1
+              R99
+              L1
+              L99
+              R99
+
+              """
+          ),
+          expected: "3"
+        ),
+        TestCase(
+          "Case 5: Big spins",
+          actual: runTest(
+            inputString: """
+              L1000
+              R1000
+
+              """
+          ),
+          expected: "20"
+        ),
+      ]
+    )
+  }
+}
+
 #Preview("Tests") {
-  XmasTestsView(
-    tests: [
-      // DialResult tests
-      TestCase(
-        "0 minus 50",
-        actual: rotateDial(oldDial: 0, rotateBy: -50),
-        expected: DialResult(newDial: 50, zeroHits: 0)
-      ),
-      TestCase(
-        "0 minus 100",
-        actual: rotateDial(oldDial: 0, rotateBy: -100),
-        expected: DialResult(newDial: 0, zeroHits: 1)
-      ),
-      TestCase(
-        "0 plus 100",
-        actual: rotateDial(oldDial: 0, rotateBy: 100),
-        expected: DialResult(newDial: 0, zeroHits: 1)
-      ),
-      TestCase(
-        "0 plus 200",
-        actual: rotateDial(oldDial: 0, rotateBy: 200),
-        expected: DialResult(newDial: 0, zeroHits: 2)
-      ),
-      TestCase(
-        "0 minus 200",
-        actual: rotateDial(oldDial: 0, rotateBy: -200),
-        expected: DialResult(newDial: 0, zeroHits: 2)
-      ),
-      TestCase(
-        "1 minus 100",
-        actual: rotateDial(oldDial: 1, rotateBy: -100),
-        expected: DialResult(newDial: 1, zeroHits: 1)
-      ),
-      TestCase(
-        "1 plus 100",
-        actual: rotateDial(oldDial: 1, rotateBy: 100),
-        expected: DialResult(newDial: 1, zeroHits: 1)
-      ),
-      TestCase(
-        "1 plus 200",
-        actual: rotateDial(oldDial: 1, rotateBy: 200),
-        expected: DialResult(newDial: 1, zeroHits: 2)
-      ),
-      TestCase(
-        "1 minus 200",
-        actual: rotateDial(oldDial: 1, rotateBy: -200),
-        expected: DialResult(newDial: 1, zeroHits: 2)
-      ),
-
-      // Full solve tests
-      TestCase(
-        "Edge case 1: -50, -100",
-        actual: runTest(input: [-50, -100]),
-        expected: "2"
-      ),
-      TestCase(
-        "Edge case 2: -50, 100",
-        actual: runTest(input: [-50, 100]),
-        expected: "2"
-      ),
-      TestCase(
-        "Edge case 3: -50, -200",
-        actual: runTest(input: [-50, -200]),
-        expected: "3"
-      ),
-      TestCase("Edge case 4: ", actual: runTest(input: [-50, 1, 99, -1, -99, 99]), expected: "3"),
-      TestCase(
-        "Edge case twiddle",
-        actual: runTest(input: [-50, 1, -1, 1, -1, 1]),
-        expected: "3"
-      ),
-      TestCase(
-        "Edge case twiddle 2",
-        actual: runTest(input: [-50, 1, -1, -1, 1, 1]),
-        expected: "3"
-      ),
-      TestCase(
-        "Example input",
-        actual: runTest(
-          inputString: """
-            L68
-            L30
-            R48
-            L5
-            R60
-            L55
-            L1
-            L99
-            R14
-            L82
-
-            """
-        ),
-        expected: "6"
-      ),
-      TestCase(
-        "Edge case 1 (string): L50, L100",
-        actual: runTest(
-          inputString: """
-            L50
-            L100
-
-            """
-        ),
-        expected: "2"
-      ),
-      TestCase(
-        "Edge case 2 (string): L50, R100",
-        actual: runTest(
-          inputString: """
-            L50
-            R100
-
-            """
-        ),
-        expected: "2"
-      ),
-      TestCase(
-        "Edge case 3 (string): L50, L200",
-        actual: runTest(
-          inputString: """
-            L50
-            L200
-
-            """
-        ),
-        expected: "3"
-      ),
-      TestCase(
-        "Edge case 4 (string): L50, R1, R99, L1, L99, R99",
-        actual: runTest(
-          inputString: """
-            L50
-            R1
-            R99
-            L1
-            L99
-            R99
-
-            """
-        ),
-        expected: "3"
-      ),
-    ]
-  )
+  Part1Day1()
 }
